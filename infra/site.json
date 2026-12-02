@@ -8,7 +8,7 @@
     "profile": "papyrus-production",
     "region": "us-east-1"
   },
-  "papyrusVersion": "5.106.0",
+  "papyrusVersion": "5.109.0",
   "cms": {
     "staging": true,
     "siteOrigin": "https://pilobol.us",

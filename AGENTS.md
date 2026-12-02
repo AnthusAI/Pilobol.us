@@ -6,6 +6,16 @@ Pilobol.us (pilobol.us) is pre-production. Move fast, but use a pull request for
 
 # Part 1: Operations
 
+## Development policy (Ryan, 2026-11-04)
+
+- Develop and verify on a local dev server: `npm run dev` (port 3001; it needs a backend's `amplify_outputs.json`; the script is on `main` and reaches `develop` with the main-into-develop sync), or build the static site with `cd web && PAPYRUS_ROOT=/path/to/Papyrus python3 build_via_papyrus.py` and serve it with `python3 bin/dev-server.py`. For the seeded console with no AWS, run `npm run dev:preview` in a Papyrus checkout. Do not deploy to see whether something works.
+- **Merge** means merging a pull request into `develop`; that is where things are reviewed. `develop` builds nothing in Amplify.
+- **Release** means merging `develop` into `main`, which deploys. Aim for once or twice a day, batching what is ready. An extra release needs Ryan's say-so.
+- Papyrus version bumps go to this site's `develop` and ship in this site's release. A Papyrus release can add a GSI and a deploy can add only one per table, so a site cannot skip a release that adds one.
+- Say "merged to develop" or "released" precisely.
+- Review over the network: the dev server runs on the M1 Mac and must be reachable from other machines, because Ryan usually reviews from an iPad or another computer. Bind all interfaces and give the Mac's LAN address (`ipconfig getifaddr en0`), never `localhost`: `python3 bin/dev-server.py --port 8080` already binds `0.0.0.0` by default, then `http://<LAN address>:8080`; `npm run dev -- --hostname 0.0.0.0` for the newsroom app. Do not write the address in the repository. Next 15.5 only warns about `allowedDevOrigins`; a future major version will require it, so add it then (no config change today).
+- Pilobolus keeps its existing rules: reader copy goes live only when Ryan asks in chat. The `staging` Amplify branch is separate from `develop`.
+
 ## Map of the parts
 
 | Part | Where | Docs |
@@ -80,7 +90,7 @@ A backend deploy re-renders the site by itself. Read the reconcile and deletion-
 ## Current state (2026-10-23)
 
 - Live: `https://pilobol.us/` (200), `/feed.xml` and `/llms.txt` (200), `https://newsroom.pilobol.us/` (200). GA4 and the consent banner are in the pages. Last deployed commit on `main` at the time of writing: the Papyrus 5.29.0 and GA4 merge.
-- Pinned to Papyrus `5.106.0`.
+- Pinned to Papyrus `5.109.0`.
 - The mission doctrine was saved in the CMS in the 2026-10-22 handover (record `item-editorial-doctrine-mission-v1`, slug `editorial-doctrine-mission`; recorded from the handover, not re-read from the backend), and the four section descriptions were rewritten in Papyrus PR 640 to match it. The copy of the sections file in this repository carries that rewrite. Whether the live backend already holds `NewsroomSection` records was not verified (PR 640 said it had none).
 - Known stale items, left as they are because they touch authentication or are historical: `papyrus.config.ts` no longer lists OAuth redirect URLs for a retired Amplify app, and `docs/organizer-cms-rollout.md` is a historical note whose claim that `amplify.yml` only generates outputs is out of date (it runs `ampx pipeline-deploy` today). `.papyrus/operator-cli.config.yaml` points at a `/workspace` path that exists only on the original author's machine. `staging.pilobol.us` does not resolve in DNS at the moment (its alias points at a CloudFront distribution that does not exist). The app shell has no Amplify domain: pilobol.us, newsroom.pilobol.us and staging.pilobol.us are CloudFront aliases (`papyrus-edge-pilobol-us`, `papyrus-edge-pilobol-us-cms`), named in `infra/site.json` by `cms.siteOrigin` and `cms.consoleOrigin`.
 - The `develop` branch is far behind `main`. Work from `main`.
@@ -225,7 +235,9 @@ weekday 9am fungus scout, and any scheduled Anthus/Pilobolus agent runs) files
 
 - Publishing in the Papyrus CMS (newsroom at `/`) or importing items into it (saving or
   publishing an item projects its pages straight onto pilobol.us).
-- Pushing reader copy to `main`, opening a publish PR, or triggering a deploy to ship reader copy.
+- Writing or committing under `web/content/articles/` (or other paths that land on
+  pilobol.us via Amplify).
+- Releasing to `main` (merging `develop` into `main`), opening a publish PR, or triggering an Amplify / DevOps ship.
 - Treating a board `article.md`, `article-draft.md`, or Kanbus status **`published`**
   as permission to go live — board workflow and production are separate gates.
 

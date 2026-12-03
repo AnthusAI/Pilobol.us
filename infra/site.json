@@ -8,7 +8,7 @@
     "profile": "papyrus-production",
     "region": "us-east-1"
   },
-  "papyrusVersion": "5.109.0",
+  "papyrusVersion": "5.144.0",
   "cms": {
     "staging": true,
     "siteOrigin": "https://pilobol.us",
@@ -20,6 +20,7 @@
     "cognitoDomainPrefix": "papyrus-pilobol-us-cms",
     "prospectusAccountsApiStageArn": "arn:aws:execute-api:us-east-1:712236451410:bnh9mctvo9/api",
     "buildComputeType": "STANDARD_8GB",
+    "buildTimeoutMinutes": 120,
     "environment": {
       "PAPYRUS_EDITION_SLUG": "current",
       "PAPYRUS_ENABLE_CONSOLE_RESPONDER": "false",
